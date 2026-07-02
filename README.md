@@ -11,19 +11,21 @@
 
 ```text
 .
-├── SKILL.md                          # Skill 定义与使用文档
-├── package.json                      # Node.js 依赖（tesseract.js + sharp）
-├── scripts/
-│   ├── recognize.js                  # 核心识别脚本（OCR + 图片描述）
-│   └── install_deps.js               # 依赖安装脚本
-├── references/
-│   ├── tesseract-ocr.md              # Tesseract.js 参考文档
-│   └── vision-api.md                 # Groq / OpenAI Vision API 参考文档
-├── agents/
-│   └── openai.yaml                   # Codex agent 配置
-├── chi_sim.traineddata               # 简体中文 OCR 语言包（本地缓存）
-├── eng.traineddata                   # 英文 OCR 语言包（本地缓存）
-└── .gitignore
+├── README.md                       # 项目说明
+├── .gitignore                      # Git 忽略规则
+├── chi_sim.traineddata             # 简体中文 OCR 语言包（本地缓存）
+├── eng.traineddata                 # 英文 OCR 语言包（本地缓存）
+└── skill/                          # Skill 核心文件
+    ├── SKILL.md                    # Skill 定义与使用文档
+    ├── package.json                # Node.js 依赖声明
+    ├── agents/
+    │   └── openai.yaml             # Codex agent 配置
+    ├── scripts/
+    │   ├── recognize.js            # 核心识别脚本（OCR + 图片描述）
+    │   └── install_deps.js         # 依赖安装脚本
+    └── references/
+        ├── tesseract-ocr.md        # Tesseract.js 参考文档
+        └── vision-api.md           # Groq / OpenAI Vision API 参考文档
 ```
 
 ## 快速开始
@@ -31,6 +33,7 @@
 ### 安装依赖
 
 ```bash
+cd skill
 npm install
 ```
 
@@ -39,14 +42,14 @@ npm install
 ### 使用 OCR 文字识别
 
 ```bash
-node scripts/recognize.js example.png --mode ocr
+node skill/scripts/recognize.js example.png --mode ocr
 ```
 
 支持的语言组合（默认 chi_sim+eng 中英文）：
 
 ```bash
-node scripts/recognize.js example.png --mode ocr --lang eng     # 纯英文
-node scripts/recognize.js example.png --mode ocr --lang chi_sim # 纯中文
+node skill/scripts/recognize.js example.png --mode ocr --lang eng     # 纯英文
+node skill/scripts/recognize.js example.png --mode ocr --lang chi_sim # 纯中文
 ```
 
 ### 使用图片内容描述
@@ -55,19 +58,19 @@ node scripts/recognize.js example.png --mode ocr --lang chi_sim # 纯中文
 
 ```bash
 set GROQ_API_KEY=gsk_xxx
-node scripts/recognize.js photo.jpg --mode describe
+node skill/scripts/recognize.js photo.jpg --mode describe
 ```
 
 或通过命令行参数传入：
 
 ```bash
-node scripts/recognize.js photo.jpg --mode describe --api-key gsk_xxx
+node skill/scripts/recognize.js photo.jpg --mode describe --api-key gsk_xxx
 ```
 
 ### 同时执行 OCR 和图片描述
 
 ```bash
-node scripts/recognize.js photo.jpg --mode all --api-key gsk_xxx
+node skill/scripts/recognize.js photo.jpg --mode all --api-key gsk_xxx
 ```
 
 ## 命令行参数
