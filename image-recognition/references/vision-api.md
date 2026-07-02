@@ -1,11 +1,11 @@
-# 图片内容描述参考文档
+# 图片内容描述与文字提取参考文档
 
 ## 概述
 
-图片内容描述（Image Captioning）通过多模态模型
-识别图片中的物体、场景、人物、动作等元素，并输出自然语言描述。
+本 skill 通过 **Groq API**（默认，免费）或 **OpenAI Vision API**（备选）
+实现图片的文字提取与内容描述。
 
-本 skill 通过 **Groq API**（默认，免费）或 **OpenAI Vision API**（备选）实现图片内容描述。
+所有识别均通过多模态视觉模型完成，无需本地 OCR 引擎。
 
 ---
 
@@ -39,6 +39,17 @@
 - 分辨率最大 33 兆像素
 - 每次请求最多 5 张图片
 
+### 文字提取用法
+
+脚本使用专门的 system prompt 驱动模型精确提取图片中的文字：
+
+```
+system: 你是一个专业的文字提取助手。...
+user:   请提取这张图片中的所有文字内容，保持原文格式和顺序。
+```
+
+对印刷体、屏幕截图、扫描件效果很好；对手写体效果因模型而异。
+
 ### API 调用示例（Node.js）
 
 ```javascript
@@ -48,9 +59,13 @@ const payload = JSON.stringify({
   model: "meta-llama/llama-4-scout-17b-16e-instruct",
   messages: [
     {
+      role: "system",
+      content: "你是一个专业的文字提取助手。..."
+    },
+    {
       role: "user",
       content: [
-        { type: "text", text: "请详细描述这张图片" },
+        { type: "text", text: "请提取这张图片中的所有文字内容" },
         {
           type: "image_url",
           image_url: {
@@ -60,7 +75,7 @@ const payload = JSON.stringify({
       ]
     }
   ],
-  max_tokens: 1024
+  max_tokens: 2048
 });
 
 const req = https.request({
@@ -75,13 +90,6 @@ const req = https.request({
 req.write(payload);
 req.end();
 ```
-
-### 常见模型
-
-| 模型 | 适用场景 |
-|------|----------|
-| meta-llama/llama-4-scout-17b-16e-instruct | 通用图片描述，推荐 |
-| qwen/qwen3.6-27b | 需要更精准识别时使用 |
 
 ---
 
@@ -107,6 +115,7 @@ req.end();
 
 | 场景 | 建议 prompt |
 |------|-------------|
+| 文字提取 | "提取这张图片中的所有文字内容，保持原文格式和顺序。" |
 | 通用描述 | "请详细描述这张图片中的内容，包括物体、场景、人物、动作等。" |
 | 文档截图 | "请提取并描述这张截图中的主要内容。" |
 | 商品图片 | "请描述这张商品图片，包括外观、颜色、材质、品牌标识等。" |

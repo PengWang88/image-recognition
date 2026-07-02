@@ -1,3 +1,3 @@
 interface:
   display_name: "Image Recognition"
-  short_description: "图片文字提取（OCR）与内容描述。从截图、扫描件、照片中提取文字，或识别图片中的物体与场景。"
+  short_description: "图片文字提取与内容描述。通过视觉 AI API 从截图、扫描件、照片中提取文字，或识别图片中的物体与场景。"
