@@ -7,12 +7,10 @@ description: 图像识别能力。当用户发送图片、截图、扫描件，�
 
 ## 概述
 
-本 Skill 为 Codex 提供图像识别能力，所有识别均通过视觉 AI API 实现：
+本 Skill 为 Codex 提供图像识别能力，所有识别均通过 Groq API 视觉模型实现：
 
-1. **文字提取** — 从图片/截图/扫描件中提取文字（通过视觉模型直接识别，无需本地 OCR 引擎）。
+1. **文字提取** — 从图片/截图/扫描件中提取文字（通过 Groq 视觉模型识别）。
 2. **图片内容描述** — 识别物体、场景、人物，输出自然语言描述。
-
-默认使用 **Groq API**（免费层可用），也支持 OpenAI Vision API 作为备选。
 
 ---
 
@@ -45,7 +43,7 @@ description: 图像识别能力。当用户发送图片、截图、扫描件，�
 # 方式一：环境变量
 set GROQ_API_KEY=gsk_xxx
 
-# 方式二：命令行参数（优先级更高）
+# 方式二：命令行参数
 node scripts/recognize.js photo.jpg --mode describe --api-key gsk_xxx
 ```
 
@@ -58,7 +56,7 @@ node scripts/recognize.js photo.jpg --mode describe --api-key gsk_xxx
 ### 流程一：文字提取
 
 ```
-用户发送图片 → Codex 读取图片路径
+用户发送图片 → 确认用户有 Groq API Key
              → 调用 node scripts/recognize.js <图片路径> --extract-text
              → 解析返回的 JSON 结果
              → 提取 text 字段
@@ -68,9 +66,10 @@ node scripts/recognize.js photo.jpg --mode describe --api-key gsk_xxx
 **执行步骤：**
 
 1. 确认图片文件路径
-2. 运行 `node <skill 目录>/scripts/recognize.js "<图片路径>" --extract-text [--api-key <key>]`
-3. 从 JSON 输出中提取 `text` 字段
-4. 将提取结果呈现给用户
+2. 确认 Groq API Key（环境变量 `GROQ_API_KEY` 或 `--api-key` 参数）
+3. 运行 `node <skill 目录>/scripts/recognize.js "<图片路径>" --extract-text [--api-key <key>]`
+4. 从 JSON 输出中提取 `text` 字段
+5. 将提取结果呈现给用户
 
 **示例：**
 
@@ -95,15 +94,14 @@ node scripts/recognize.js "C:\path\to\scan.jpg" --extract-text --api-key gsk_xxx
 **执行步骤：**
 
 1. 确认图片文件路径
-2. 确认用户有 Groq API Key（环境变量 `GROQ_API_KEY` 或 `--api-key` 参数）
+2. 确认 Groq API Key（环境变量 `GROQ_API_KEY` 或 `--api-key` 参数）
 3. 运行 `node <skill 目录>/scripts/recognize.js "<图片路径>" --mode describe [--api-key <key>]`
 4. 从 JSON 输出中提取 `description.text` 字段
 5. 将描述内容呈现给用户
 
 **参数说明：**
-- `--backend`：后端选择，`groq`（默认）或 `openai`
-- `--model`：模型名（Groq 默认: `meta-llama/llama-4-scout-17b-16e-instruct`）
-- `--api-key`：API Key
+- `--model`：模型名（默认: `meta-llama/llama-4-scout-17b-16e-instruct`）
+- `--api-key`：Groq API Key
 
 ### 流程三：同时文字提取和图片描述
 
@@ -115,7 +113,7 @@ node scripts/recognize.js "<图片路径>" --mode all [--api-key gsk_xxx]
 
 ## 工具脚本
 
-### scripts/recognize.js — 核心识别脚本（仅 Vision API）
+### scripts/recognize.js — 核心识别脚本（Groq API）
 
 统一入口，支持文字提取、图片描述和两者同时执行。
 
@@ -137,7 +135,7 @@ node scripts/recognize.js "<图片路径>" --mode all [--api-key gsk_xxx]
 
 ## 参考文档
 
-- `references/vision-api.md` — Groq API 和 OpenAI Vision API 调用方式、模型推荐
+- `references/vision-api.md` — Groq API 调用方式、模型推荐
 
 ---
 
@@ -146,5 +144,5 @@ node scripts/recognize.js "<图片路径>" --mode all [--api-key gsk_xxx]
 1. **所有识别通过 Groq API**，需要注册 Groq 账号获取免费 API Key
 2. Groq 免费层限制：~30 次请求/分钟，~14,400 次/天
 3. 图片文件较大时（超过 2000px 或 3MB），建议先缩小尺寸，避免处理超时
-4. 文字提取使用专门 prompt 驱动视觉模型完成，对印刷体、屏幕截图效果好；对手写体效果因模型而异
+4. 文字提取对印刷体、屏幕截图效果好；对手写体效果因模型而异
 5. 无需安装任何 npm 依赖，仅需 Node.js 运行时

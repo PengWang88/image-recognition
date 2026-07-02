@@ -1,15 +1,14 @@
-# 图片内容描述与文字提取参考文档
+# Groq API 参考文档
 
 ## 概述
 
-本 skill 通过 **Groq API**（默认，免费）或 **OpenAI Vision API**（备选）
-实现图片的文字提取与内容描述。
+本 skill 通过 **Groq API** 实现图片的文字提取与内容描述。
 
 所有识别均通过多模态视觉模型完成，无需本地 OCR 引擎。
 
 ---
 
-## 后端一：Groq（默认，推荐）
+## Groq（推荐）
 
 ### 特点
 
@@ -90,24 +89,6 @@ const req = https.request({
 req.write(payload);
 req.end();
 ```
-
----
-
-## 后端二：OpenAI Vision API（备选）
-
-需要 OpenAI API Key 和可用额度。
-
-### 模型推荐
-
-| 模型 | 特点 |
-|------|------|
-| gpt-4o-mini | 性价比高，速度快 |
-| gpt-4o | 识别更精准，适合复杂场景 |
-
-### 成本估算
-
-- gpt-4o-mini: ~$0.002/张
-- gpt-4o: ~$0.04/张
 
 ---
 
