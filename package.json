@@ -1,0 +1,10 @@
+{
+  "name": "image-recognition",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Image recognition skill dependencies for Codex",
+  "dependencies": {
+    "sharp": "^0.33.5",
+    "tesseract.js": "^5.1.1"
+  }
+}
